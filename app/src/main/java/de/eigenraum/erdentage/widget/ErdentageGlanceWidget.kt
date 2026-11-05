@@ -47,6 +47,8 @@ import androidx.glance.unit.ColorProvider
 import de.eigenraum.erdentage.ErdentageApplication
 import de.eigenraum.erdentage.MainActivity
 import de.eigenraum.erdentage.R
+import de.eigenraum.erdentage.data.PersistedAppState
+import de.eigenraum.erdentage.data.ignoringNewerSchema
 import de.eigenraum.erdentage.domain.DayCountSnapshot
 import de.eigenraum.erdentage.domain.MilestoneCandidate
 import de.eigenraum.erdentage.domain.MilestoneKind
@@ -85,7 +87,11 @@ class ErdentageGlanceWidget : GlanceAppWidget() {
         val repository = (context.applicationContext as ErdentageApplication)
             .container.peopleRepository
         val selections = WidgetSelectionStore(context)
-        val initialState = repository.state.first()
+        // A newer-schema file renders as the empty widget; the app explains
+        // it. The composition below reads the same flow, so it needs the
+        // same guard.
+        val people = repository.state.ignoringNewerSchema()
+        val initialState = ignoringNewerSchema { repository.state.first() } ?: PersistedAppState()
         val strings = WidgetStrings(
             erdentage = context.getString(R.string.app_name),
             empty = context.getString(R.string.widget_empty),
@@ -99,7 +105,7 @@ class ErdentageGlanceWidget : GlanceAppWidget() {
             // the widget shows must therefore be read here, from sources the
             // composition observes; a value captured above would stay as it
             // was when the session started.
-            val state by repository.state.collectAsState(initial = initialState)
+            val state by people.collectAsState(initial = initialState)
             val refresh by WidgetRefresh.revisions.collectAsState()
             val snapshot = remember(state, refresh) {
                 WidgetSnapshotFactory.create(
