@@ -4,11 +4,9 @@
 package de.eigenraum.erdentage
 
 import android.Manifest
-import android.app.DatePickerDialog
 import android.content.BroadcastReceiver
 import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.DialogInterface
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
@@ -45,6 +43,7 @@ import de.eigenraum.erdentage.platform.ContactPersonDraft
 import de.eigenraum.erdentage.platform.SelectedContact
 import de.eigenraum.erdentage.platform.SelectedContactReader
 import de.eigenraum.erdentage.platform.withGermanLocale
+import de.eigenraum.erdentage.ui.BirthDatePicker
 import de.eigenraum.erdentage.ui.ErdentageApp
 import de.eigenraum.erdentage.ui.theme.ErdentageTheme
 import java.time.LocalDate
@@ -55,6 +54,9 @@ import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     private var contactDraft by mutableStateOf<ContactPersonDraft?>(null)
+
+    /** A picked contact without a usable birth date; the user is asked for it. */
+    private var contactAwaitingDate by mutableStateOf<SelectedContact?>(null)
     private var timeChangeReceiverRegistered = false
     private val timeChangeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -75,7 +77,7 @@ class MainActivity : ComponentActivity() {
             if (completeDate != null) {
                 contactDraft = ContactPersonDraft(selected.name, completeDate)
             } else {
-                showContactBirthdayPicker(selected)
+                contactAwaitingDate = selected
             }
         }
     }
@@ -102,6 +104,9 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Only the name needs restoring: the picker keeps its own date.
+        contactAwaitingDate = savedInstanceState?.getString(STATE_CONTACT_AWAITING_DATE)
+            ?.let { name -> SelectedContact(name = name, birthday = null) }
         setContent {
             ErdentageTheme {
                 val state by viewModel.state.collectAsStateWithLifecycle()
@@ -185,6 +190,26 @@ class MainActivity : ComponentActivity() {
                         },
                     )
                 }
+                // After the app's own dialogs on purpose: windows stack in
+                // the order they are shown, and "Personen verwalten" is
+                // still open underneath.
+                contactAwaitingDate?.let { contact ->
+                    BirthDatePicker(
+                        initialDate = ContactImportLogic.initialDate(
+                            contact.birthday,
+                            LocalDate.now(ZoneId.systemDefault()),
+                        ),
+                        onSelected = { date ->
+                            contactDraft = ContactPersonDraft(name = contact.name, birthDate = date)
+                        },
+                        onDismiss = { contactAwaitingDate = null },
+                        title = if (contact.name.isBlank()) {
+                            getString(R.string.contact_birthday_prompt)
+                        } else {
+                            getString(R.string.contact_birthday_prompt_named, contact.name)
+                        },
+                    )
+                }
             }
         }
     }
@@ -238,38 +263,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun showContactBirthdayPicker(contact: SelectedContact) {
-        val today = LocalDate.now(ZoneId.systemDefault())
-        val initial = ContactImportLogic.initialDate(contact.birthday, today)
-        DatePickerDialog(
-            this,
-            R.style.ThemeOverlay_Erdentage_DatePicker,
-            { _, year, month, day ->
-                contactDraft = ContactPersonDraft(
-                    name = contact.name,
-                    birthDate = LocalDate.of(year, month + 1, day),
-                )
-            },
-            initial.year,
-            initial.monthValue - 1,
-            initial.dayOfMonth,
-        ).apply {
-            setTitle(
-                if (contact.name.isBlank()) {
-                    getString(R.string.contact_birthday_prompt)
-                } else {
-                    getString(R.string.contact_birthday_prompt_named, contact.name)
-                },
-            )
-            datePicker.maxDate = today
-                .plusDays(1)
-                .atStartOfDay(ZoneId.systemDefault())
-                .toInstant()
-                .toEpochMilli() - 1
-            setOnShowListener {
-                getButton(DialogInterface.BUTTON_NEGATIVE).setText(R.string.cancel)
-                getButton(DialogInterface.BUTTON_POSITIVE).setText(R.string.apply)
-            }
-        }.show()
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        contactAwaitingDate?.let { outState.putString(STATE_CONTACT_AWAITING_DATE, it.name) }
+    }
+
+    private companion object {
+        const val STATE_CONTACT_AWAITING_DATE = "contactAwaitingDate"
     }
 }

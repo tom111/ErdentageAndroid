@@ -403,6 +403,16 @@ release: it changes nothing iOS would have to port.
   needed 344 dp and ran off a narrower screen. Above twelve pages the spacing
   now drops from 8 to 5 dp, the rule iOS has in `PageDots`; 22 dots take
   281 dp. Visibly checked with 20 people on a 320 dp wide screen.
+- Pickers and rotation: the date and time pickers were platform dialogs
+  shown from a click handler, so they closed whenever the activity was
+  recreated, for instance on rotation; for a contact without a birth date the
+  import was lost with them. They are now part of the composition
+  (`BirthPickers.kt`): „open“ is saved state and the picker keeps the value
+  turned to so far. The delete confirmation in the person settings had a
+  related fault: after a rotation it lay under the settings dialog and the
+  „Person löschen“ button did nothing. Dialogs that belong on top are now
+  composed after the dialog underneath. Checked on the emulator for the date
+  picker, the time picker, the start screen and the delete confirmation.
 - Verification: `./gradlew test lint assembleDebug` passes; 15 instrumentation
   tests pass on `Erdentage_API_36` (Android 16, arm64, Google APIs). Visibly
   checked there: person page, „Demnächst“ and „Zusammen“ in dark mode and the

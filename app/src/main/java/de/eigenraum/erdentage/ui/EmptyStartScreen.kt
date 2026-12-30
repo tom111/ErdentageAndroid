@@ -3,8 +3,6 @@
 
 package de.eigenraum.erdentage.ui
 
-import android.app.DatePickerDialog
-import android.content.DialogInterface
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,9 +12,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.eigenraum.erdentage.R
@@ -28,7 +29,14 @@ fun EmptyStartScreen(
     onBirthDateSelected: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
+    var datePickerOpen by rememberSaveable { mutableStateOf(false) }
+    if (datePickerOpen) {
+        BirthDatePicker(
+            initialDate = LocalDate.now(ZoneId.systemDefault()).minusDays(5_000),
+            onSelected = onBirthDateSelected,
+            onDismiss = { datePickerOpen = false },
+        )
+    }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -43,32 +51,7 @@ fun EmptyStartScreen(
             style = MaterialTheme.typography.bodyLarge,
         )
         Button(
-            onClick = {
-                val today = LocalDate.now(ZoneId.systemDefault())
-                val preset = today.minusDays(5_000)
-                DatePickerDialog(
-                    context,
-                    R.style.ThemeOverlay_Erdentage_DatePicker,
-                    { _, year, month, day ->
-                        onBirthDateSelected(LocalDate.of(year, month + 1, day))
-                    },
-                    preset.year,
-                    preset.monthValue - 1,
-                    preset.dayOfMonth,
-                ).apply {
-                    datePicker.maxDate = today
-                        .plusDays(1)
-                        .atStartOfDay(ZoneId.systemDefault())
-                        .toInstant()
-                        .toEpochMilli() - 1
-                    setOnShowListener {
-                        getButton(DialogInterface.BUTTON_NEGATIVE)
-                            .setText(R.string.cancel)
-                        getButton(DialogInterface.BUTTON_POSITIVE)
-                            .setText(R.string.apply)
-                    }
-                }.show()
-            },
+            onClick = { datePickerOpen = true },
         ) {
             Text(stringResource(R.string.set_birth_date))
         }
