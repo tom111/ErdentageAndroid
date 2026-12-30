@@ -4,6 +4,8 @@
 package de.eigenraum.erdentage.ui
 
 import android.os.Build
+import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
@@ -14,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -41,13 +44,21 @@ fun AboutFooter(modifier: Modifier = Modifier) {
         packageInfo.versionCode.toLong()
     }
     val linkColor = MaterialTheme.colorScheme.primary
+    // A listener of our own replaces the one built into Compose, which
+    // swallows the failure silently. Without it nothing would tell the user
+    // why the tap did nothing; without the catch the app would crash.
+    fun open(uri: String, @StringRes missing: Int) {
+        if (!uriHandler.tryOpenUri(uri)) {
+            Toast.makeText(context, missing, Toast.LENGTH_LONG).show()
+        }
+    }
     val feedback = buildAnnotatedString {
         append(stringResource(R.string.settings_feedback_prefix))
         append(' ')
         withLink(
             LinkAnnotation.Url(
                 url = FeedbackMailUri,
-                linkInteractionListener = { uriHandler.openUri(FeedbackMailUri) },
+                linkInteractionListener = { open(FeedbackMailUri, R.string.mail_app_missing) },
             ),
         ) {
             pushStyle(SpanStyle(color = linkColor))
@@ -60,7 +71,7 @@ fun AboutFooter(modifier: Modifier = Modifier) {
         withLink(
             LinkAnnotation.Url(
                 url = MastodonUri,
-                linkInteractionListener = { uriHandler.openUri(MastodonUri) },
+                linkInteractionListener = { open(MastodonUri, R.string.browser_app_missing) },
             ),
         ) {
             pushStyle(SpanStyle(color = linkColor))
@@ -84,6 +95,17 @@ fun AboutFooter(modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.bodySmall,
         )
     }
+}
+
+/**
+ * Opens [uri] and reports whether an app took it. `AndroidUriHandler` turns a
+ * missing handler into an [IllegalArgumentException].
+ */
+internal fun UriHandler.tryOpenUri(uri: String): Boolean = try {
+    openUri(uri)
+    true
+} catch (_: IllegalArgumentException) {
+    false
 }
 
 private const val FeedbackMailUri =

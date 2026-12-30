@@ -114,6 +114,8 @@
     <string name="settings_feedback_mail">Mail</string>
     <string name="settings_feedback_or">oder</string>
     <string name="settings_feedback_mastodon">Mastodon</string>
+    <string name="mail_app_missing">Keine Mail-App verfügbar.</string>
+    <string name="browser_app_missing">Kein Browser verfügbar.</string>
 
     <string name="share_owner_regular">Ich bin heute %1$s Tage auf der Erde. 🌍</string>
     <string name="share_owner_milestone">Ich bin heute %1$s Tage auf der Erde! 🎉🌍</string>
