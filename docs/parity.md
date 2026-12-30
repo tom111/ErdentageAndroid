@@ -341,13 +341,14 @@ the ledger, not a blocker for the phone.
   on the Mac; the open Android 17 tablet question from 2026-08-23 is
   unchanged. Store screenshots remain an owner artifact.
 
-### 2026-12-30 — fixes after the F-Droid review
+### 2026-12-30 — fixes after the F-Droid review (1.4.1)
 
 The review of 1.4.0 in
 <https://gitlab.com/fdroid/fdroiddata/-/merge_requests/57384#note_4592349904>
 (source `7528464`) reported six items. All six were confirmed; four are fixed
-here, together with one crash found while checking. iOS reference:
-`bdfe0c2`.
+here, together with further defects found while checking. iOS reference:
+`bdfe0c2`. The fixes are version 1.4.1 (version code 2), a platform-only
+release: it changes nothing iOS would have to port.
 
 - Dark mode: `ErdentageTheme` now provides the content colour. The pages paint
   on plain gradient boxes, and Material 3 sets a content colour only inside a

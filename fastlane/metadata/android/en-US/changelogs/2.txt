@@ -1,0 +1,9 @@
+Bug fixes, prompted by the F-Droid review.
+
+• Dark mode: title and day count are readable again
+• The widget shows the chosen person at once and no longer cuts off the day count
+• All-day calendar events last one day instead of two
+• Green check on rows you sent to the calendar
+• No more crash on "Mail" without a mail app
+• Widget and counter also turn over on time in nights when the clocks change
+• Clouds with many tags are no longer cut off
