@@ -72,7 +72,6 @@ import de.eigenraum.erdentage.ui.theme.LocalDarkTheme
 import de.eigenraum.erdentage.ui.theme.inkSlateColor
 import de.eigenraum.erdentage.ui.theme.surfaceColor
 import java.time.LocalDate
-import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -280,13 +279,7 @@ private fun TogetherEventRow(
     }.joinToString(". ")
     val calendarEvent = remember(event) {
         // Always all-day: the interaction math ignores time of day.
-        val start = event.date.atStartOfDay(ZoneOffset.UTC).toInstant()
-        CalendarEventDraft(
-            title = event.calendarTitle,
-            startMillis = start.toEpochMilli(),
-            endMillis = start.plusSeconds(86_400).toEpochMilli(),
-            allDay = true,
-        )
+        CalendarEventDraft.AllDay(title = event.calendarTitle, date = event.date)
     }
 
     TogetherCard(darkTheme = darkTheme) {

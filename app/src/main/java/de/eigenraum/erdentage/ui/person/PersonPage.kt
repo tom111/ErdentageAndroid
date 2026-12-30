@@ -58,7 +58,6 @@ import de.eigenraum.erdentage.platform.CalendarEventDraft
 import de.eigenraum.erdentage.ui.theme.PersonTintBackground
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
-import java.time.ZoneOffset
 import java.util.Locale
 
 @Composable
@@ -386,19 +385,15 @@ private fun MilestoneRow(
     val event = remember(eventTitle, milestone, person.hasTime) {
         if (person.hasTime) {
             val start = milestone.date.toInstant()
-            CalendarEventDraft(
+            CalendarEventDraft.Timed(
                 title = eventTitle,
                 startMillis = start.toEpochMilli(),
                 endMillis = start.plusSeconds(3_600).toEpochMilli(),
-                allDay = false,
             )
         } else {
-            val start = milestone.date.toLocalDate().atStartOfDay(ZoneOffset.UTC).toInstant()
-            CalendarEventDraft(
+            CalendarEventDraft.AllDay(
                 title = eventTitle,
-                startMillis = start.toEpochMilli(),
-                endMillis = start.plusSeconds(86_400).toEpochMilli(),
-                allDay = true,
+                date = milestone.date.toLocalDate(),
             )
         }
     }

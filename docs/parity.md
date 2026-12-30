@@ -345,7 +345,7 @@ the ledger, not a blocker for the phone.
 
 The review of 1.4.0 in
 <https://gitlab.com/fdroid/fdroiddata/-/merge_requests/57384#note_4592349904>
-(source `7528464`) reported six items. All six were confirmed; three are fixed
+(source `7528464`) reported six items. All six were confirmed; four are fixed
 here, together with one crash found while checking. iOS reference:
 `bdfe0c2`.
 
@@ -362,6 +362,14 @@ here, together with one crash found while checking. iOS reference:
 - Widget width: the day count takes its font size from the width the layout
   offers (`WidgetCountSizing`), with layouts for 100, 120 and 140 dp. At 38 sp
   a five-digit count was cut off on a 360 dp wide screen.
+- All-day calendar events: Etar (1.0.59) showed a date-only milestone on two
+  days, and one day early on a device west of UTC. The app sent UTC midnight
+  to the next UTC midnight; Etar turns the instants into dates in the device's
+  zone. Android defines all-day times only for the calendar database, not for
+  the insert intent. The app now sends one instant, the later of local and UTC
+  midnight, and no end; that instant lies on the right date in both readings
+  (`allDayBeginMillis`, tested for every zone and day of 2027). Timed events
+  are unchanged.
 - About footer: tapping „Mail“ without a mail app, or „Mastodon“ without a
   browser, crashed the app; it now shows a short notice.
 - Verification: `./gradlew test lint assembleDebug` passes; 15 instrumentation
@@ -370,11 +378,13 @@ here, together with one crash found while checking. iOS reference:
   person page in light mode; a widget set to a fixed person right after
   configuration and one following the current person; the 2×2 widget on 320,
   360 and 411 dp wide screens and at font scale 1.3; the 4×2 widget at
-  360 dp; the „Mail“ link with and without a mail app. Not run: API 26, the
-  AOSP image, a physical device.
+  360 dp; the „Mail“ link with and without a mail app; a person milestone and
+  a „Zusammen“ row handed to Etar in Europe/Berlin, America/New_York and
+  Pacific/Auckland, each one day on the right date, and the saved event stored
+  as one all-day day. Not run: API 26, the AOSP image, a physical device, and
+  Google Calendar, which needs a signed-in account.
 - Still open from the review: the contact birthday (the picker's grant does
-  not cover the birthday, see 2.2 in `docs/code-review-2026-08-20.md`), the
-  two-day all-day events in Etar, and R8.
+  not cover the birthday, see 2.2 in `docs/code-review-2026-08-20.md`) and R8.
 
 ## Scope decisions
 
