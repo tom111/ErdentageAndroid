@@ -381,6 +381,16 @@ here, together with one crash found while checking. iOS reference:
   top of the running app, so Back had to be pressed once per earlier tap to
   leave it. The activity is now `singleTop`. Checked on the emulator: three
   taps leave one activity, and a tap with no activity open still starts it.
+- Rollover refresh: the widget and the open app woke at the nominal time
+  (local midnight, or the stored hour and minute) and then waited a day, but
+  the count turns at `birth.plusDays(n)`. The two differ when a
+  daylight-saving change touches that time of day: a birth time between 02:00
+  and 03:00 turns at 03:30 in the night the clocks go forward, and a person
+  born on a day that began at 01:00 (Europe/Rome, 1 June 1975) has a count
+  that turns at 01:00. The old count then stayed on the widget for a day.
+  `nextRolloverAfter` now takes the instant from the count itself; the count
+  and the milestone math are unchanged. A JVM test follows every rollover of
+  2027 for seven people in eight zones.
 - About footer: tapping „Mail“ without a mail app, or „Mastodon“ without a
   browser, crashed the app; it now shows a short notice.
 - Verification: `./gradlew test lint assembleDebug` passes; 15 instrumentation

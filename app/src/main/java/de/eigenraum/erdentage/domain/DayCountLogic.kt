@@ -6,11 +6,8 @@ package de.eigenraum.erdentage.domain
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
-import java.time.LocalDateTime
-import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import java.time.zone.ZoneOffsetTransition
 import java.util.Locale
 
 data class DayCountSnapshot(
@@ -95,18 +92,34 @@ class DayCountLogic(
             )
         }
 
+        /**
+         * The next instant after [after] at which [person]'s count grows.
+         *
+         * It is taken from the count itself, `birth.plusDays(n)`, and not from
+         * the stored hour and minute or from local midnight. The two differ
+         * whenever a daylight-saving change touches the time of day in
+         * question: a birth time inside the hour that a spring night skips
+         * turns an hour later that night, and a day that began at 01:00 gives
+         * a date-only person a count that turns at 01:00. A caller that wakes
+         * at the nominal time finds the old count and then waits a whole day.
+         */
         fun nextRolloverAfter(
             after: Instant,
             zoneId: ZoneId,
             person: Person?,
         ): Instant {
-            val validTimedPerson = person?.takeIf { it.hasTime && it.birthDateTime(zoneId) != null }
-            if (validTimedPerson == null) return nextStartOfDay(after, zoneId)
-            val time = LocalTime.of(
-                validTimedPerson.birthHour.coerceIn(0, 23),
-                validTimedPerson.birthMinute.coerceIn(0, 59),
+            val birth = person?.birthDateTime(zoneId) ?: return nextStartOfDay(after, zoneId)
+            val today = java.time.temporal.ChronoUnit.DAYS.between(
+                birth.toLocalDate(),
+                after.atZone(zoneId).toLocalDate(),
             )
-            return nextLocalTime(after, zoneId, time)
+            // Before the birth the count stays 0; the same sequence then
+            // yields the daily refresh at the time of day the count will use.
+            for (days in (today - 1)..(today + 2)) {
+                val candidate = birth.plusDays(days).toInstant()
+                if (candidate > after) return candidate
+            }
+            return after.plus(Duration.ofDays(1))
         }
 
         fun milestoneKey(target: Int, date: ZonedDateTime, hasTime: Boolean): String =
@@ -165,30 +178,6 @@ class DayCountLogic(
                 date = date.plusDays(1)
             }
             return after.plus(Duration.ofDays(1))
-        }
-
-        private fun nextLocalTime(after: Instant, zoneId: ZoneId, time: LocalTime): Instant {
-            var date = after.atZone(zoneId).toLocalDate()
-            repeat(370) {
-                val localDateTime = LocalDateTime.of(date, time)
-                val candidates = validInstants(localDateTime, zoneId)
-                candidates.firstOrNull { it > after }?.let { return it }
-                date = date.plusDays(1)
-            }
-            return after.plus(Duration.ofDays(1))
-        }
-
-        private fun validInstants(localDateTime: LocalDateTime, zoneId: ZoneId): List<Instant> {
-            val rules = zoneId.rules
-            val offsets = rules.getValidOffsets(localDateTime)
-            if (offsets.isNotEmpty()) {
-                return offsets
-                    .map { offset -> ZonedDateTime.ofLocal(localDateTime, zoneId, offset).toInstant() }
-                    .sorted()
-            }
-            val transition: ZoneOffsetTransition = rules.getTransition(localDateTime)
-                ?: return listOf(localDateTime.atZone(zoneId).toInstant())
-            return listOf(transition.instant)
         }
     }
 }

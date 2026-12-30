@@ -150,11 +150,12 @@ class ErdentageViewModel(
             val next = if (persisted.people.any(Person::hasTime)) {
                 now.truncatedTo(ChronoUnit.MINUTES).plus(1, ChronoUnit.MINUTES)
             } else {
-                de.eigenraum.erdentage.domain.DayCountLogic.nextRolloverAfter(
-                    after = now,
-                    zoneId = zone,
-                    person = null,
-                )
+                // Midnight for everything that shows today's date, and each
+                // person's own rollover: a count can turn later than midnight
+                // when the person's birthday began with a skipped hour.
+                (persisted.people + null).minOf { person ->
+                    de.eigenraum.erdentage.domain.DayCountLogic.nextRolloverAfter(now, zone, person)
+                }
             }
             delay(Duration.between(now, next).toMillis().coerceAtLeast(250L))
         }
