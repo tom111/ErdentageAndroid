@@ -391,6 +391,11 @@ here, together with one crash found while checking. iOS reference:
   `nextRolloverAfter` now takes the instant from the count itself; the count
   and the milestone math are unchanged. A JVM test follows every rollover of
   2027 for seven people in eight zones.
+- „Demnächst“ clouds: a cloud has a fixed height that holds two lines under
+  the date. With more (a newborn's first day is palindrome, square, power of
+  two, Catalan and Fibonacci number at once) the name ran over the top
+  outline and the last lines were cut off. A cloud now grows by up to three
+  lines around its centre. Visibly checked with a five-tag cloud.
 - About footer: tapping „Mail“ without a mail app, or „Mastodon“ without a
   browser, crashed the app; it now shows a short notice.
 - Verification: `./gradlew test lint assembleDebug` passes; 15 instrumentation
