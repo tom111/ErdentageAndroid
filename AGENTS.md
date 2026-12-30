@@ -356,15 +356,17 @@ as though Android could consume it. Document asset provenance and license.
 | `TimelineView` | Lifecycle-aware state plus a delay to the next minute/midnight/birth-time boundary |
 | `UserDefaults` app group | Typed app-private DataStore; expose snapshots to widgets through a repository safe for widget execution |
 | `ShareLink` | `ACTION_SEND` with `text/plain` through `Intent.createChooser` |
-| `CNContactPickerViewController` | Activity Result contact picker / `ACTION_PICK`, using its temporary URI grant; do not request broad `READ_CONTACTS` |
+| `CNContactPickerViewController` | Activity Result contact picker / `ACTION_PICK`. Its temporary URI grant covers the name but not the birthday, so the import asks for `READ_CONTACTS` when the user starts it and reads only the chosen contact |
 | EventKit editor | `ACTION_INSERT` on `CalendarContract.Events.CONTENT_URI`; do not request calendar read/write permissions |
 | WidgetKit | Stable Jetpack Glance plus an Android widget configuration activity |
 | SF Symbols | Material Symbols or project-owned libre vectors |
 | WatchConnectivity | Deferred; do not silently add Play Services |
 
-Contact import must read only the selected contact. Prefer a usable name and
-birthday, but providers vary: if the birthday or year cannot be read through
-the temporary grant, ask the user for it. Never fabricate a year. Cancel must
+Contact import must read only the selected contact. The contacts permission is
+requested when the user starts an import and at no other time; a refusal must
+leave the import usable with the name alone. Prefer a usable name and
+birthday, but providers vary: if the birthday or year cannot be read, ask the
+user for it. Never fabricate a year. Cancel must
 create nothing. Test the graceful fallback without a contacts app or handler.
 
 Calendar intents deliberately hand control to a calendar app and require no
@@ -552,6 +554,10 @@ The owner has approved:
   implementation. The planning hold was lifted with the project skeleton on
   2026-08-15.
 - Participate in Android OS-managed backup and restore.
+- Request `READ_CONTACTS` when the user imports a contact (2026-12-30). The
+  picker's temporary grant does not cover the birthday, so without the
+  permission every import ended in a manual date entry. The app still reads
+  only the chosen contact, and a refusal leaves the name-only import.
 - Use permission-free calendar handoff and record that it was launched, not
   that the event was saved.
 - Mark a row sent to the calendar with the green check iOS uses, without

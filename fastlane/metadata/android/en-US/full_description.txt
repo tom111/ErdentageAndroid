@@ -22,7 +22,7 @@ Share day counts and milestones through the Android share sheet. Hand an upcomin
 
 PRIVATE
 
-Your entries stay on the device. No account, no server, no ads, no tracking and no analytics. Erdentage needs no internet, contacts or calendar permission.
+Your entries stay on the device. No account, no server, no ads, no tracking and no analytics. Erdentage needs no internet or calendar permission. It asks for the contacts permission only when you import a person from your contacts, so that it can read the birthday; without it you enter the date yourself.
 
 FREE SOFTWARE
 

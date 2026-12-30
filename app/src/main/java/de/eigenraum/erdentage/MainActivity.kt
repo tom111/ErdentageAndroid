@@ -3,6 +3,7 @@
 
 package de.eigenraum.erdentage
 
+import android.Manifest
 import android.app.DatePickerDialog
 import android.content.BroadcastReceiver
 import android.content.ActivityNotFoundException
@@ -10,6 +11,7 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -76,6 +78,14 @@ class MainActivity : ComponentActivity() {
                 showContactBirthdayPicker(selected)
             }
         }
+    }
+
+    private val contactsPermission = registerForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) {
+        // The import goes on whatever the answer: without the permission the
+        // picker still yields the name, and the user enters the date.
+        openContactPicker()
     }
 
     private val viewModel: ErdentageViewModel by viewModels {
@@ -204,7 +214,23 @@ class MainActivity : ComponentActivity() {
         super.onStop()
     }
 
+    /**
+     * The picker's temporary grant covers the chosen contact's name but not
+     * its birthday, so the import asks for the contacts permission first.
+     * Android stops showing the question after it was declined twice; the
+     * launcher then answers at once and the picker opens directly.
+     */
     private fun launchContactPicker() {
+        val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) ==
+            PackageManager.PERMISSION_GRANTED
+        if (granted) {
+            openContactPicker()
+        } else {
+            contactsPermission.launch(Manifest.permission.READ_CONTACTS)
+        }
+    }
+
+    private fun openContactPicker() {
         try {
             contactPicker.launch(null)
         } catch (_: ActivityNotFoundException) {
@@ -228,6 +254,13 @@ class MainActivity : ComponentActivity() {
             initial.monthValue - 1,
             initial.dayOfMonth,
         ).apply {
+            setTitle(
+                if (contact.name.isBlank()) {
+                    getString(R.string.contact_birthday_prompt)
+                } else {
+                    getString(R.string.contact_birthday_prompt_named, contact.name)
+                },
+            )
             datePicker.maxDate = today
                 .plusDays(1)
                 .atStartOfDay(ZoneId.systemDefault())
