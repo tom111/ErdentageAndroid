@@ -14,7 +14,7 @@
     <string name="share_milestone">Meilenstein teilen</string>
     <string name="calendar_add">Zum Kalender hinzufügen</string>
     <string name="calendar_add_again">Erneut zum Kalender hinzufügen</string>
-    <string name="calendar_handoff_recorded">An Kalender übergeben</string>
+    <string name="calendar_added">Bereits im Kalender</string>
     <string name="calendar_app_missing">Keine Kalender-App verfügbar.</string>
     <string name="calendar_title_base">%1$s Erdentage</string>
     <string name="calendar_title_tagged">%1$s Erdentage (%2$s)</string>
@@ -49,7 +49,6 @@
     <string name="together_empty">Noch nichts zu zeigen.</string>
     <string name="together_share">Teilen…</string>
     <string name="together_actions">Aktionen</string>
-    <string name="together_added">Bereits im Kalender</string>
     <string name="together_spoken_when">%1$s, am %2$s</string>
     <string name="together_distance_today">heute</string>
     <string name="together_distance_tomorrow">morgen</string>

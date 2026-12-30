@@ -30,7 +30,7 @@ deviations here.
 | Person pager | `df8d951` | Complete | Compose tests cover empty state, person render, sentinel, swipe, indicator, direct share/settings controls, milestone actions, management, and contact import | Material share/settings icons replace SF Symbols |
 | Demnächst overview | `4f3ddc2` | Complete | Chronological 30-row cap, deterministic cloud-math test, visible phone/landscape/tablet renders, large-font correction | Compose shapes reproduce seeded wobble rather than SwiftUI paths verbatim |
 | Settings and people | `df8d951` | Complete | Add/edit/delete/reorder/import flows, exact linked-footer spacing, and setting logic tested; phone and tablet first-run editors visibly checked | Accessible up/down commands replace iOS drag-edit mode; Android-native pickers |
-| Platform integrations | `4f3ddc2` | Complete | Sharesheet and milestone-copy Compose tests; permission-free calendar drafts and action history; selected-contact parser/fallback tests | Calendar record means handoff launched, never confirmation of save |
+| Platform integrations | `4f3ddc2` | Complete | Sharesheet and milestone-copy Compose tests; permission-free calendar drafts and action history; selected-contact parser/fallback tests | Calendar record means handoff launched, never confirmation of save; shown as the iOS green check since 2026-12-30 |
 | Home-screen widget | `4f3ddc2` | Complete | Selection/fallback JVM tests; real API 36 launcher registration, configuration, fixed/follow-current rendering, and live resize to wide layout | One responsive Glance widget; ordinary Android lock-screen host compatibility only where OEM exposes it |
 | Data model and page index (phase two) | `089cf5a` | Complete | Schema 2 with additive defaults; JVM tests cover a schema-1 file, the newer-schema refusal that leaves the file untouched, the corrupt-copy before replacement, both trailing sentinels through save/reorder/delete/restore and the Zusammen → Demnächst degradation, the family-level budgets and records; widget fallback test | A file from a newer release shows a German notice instead of an empty family; an unreadable file is copied to `erdentage-state.corrupt.json` before it is replaced |
 | Geburtstags-Zufälle | `089cf5a` | Complete | `BirthdayCoincidenceTest` ports the iOS suite (matching rules, ordinal, owner declension, sibilant apostrophe, shared birthdays, the switch); UI-state test attaches notes to rows and clouds; editor switch visibly checked | Notes are attached in `ErdentageUiState`, not per row; share text appends the sentence in the composable |
@@ -370,6 +370,13 @@ here, together with one crash found while checking. iOS reference:
   midnight, and no end; that instant lies on the right date in both readings
   (`allDayBeginMillis`, tested for every zone and day of 2027). Timed events
   are unchanged.
+- Calendar mark: a row sent to the calendar now shows the green check behind
+  its date on the person pages too, where Android had the grey text „An
+  Kalender übergeben“; „Zusammen“ already had the check. Owner decision of
+  2026-12-30, recorded in `AGENTS.md`: same mark as iOS, no visible wording.
+  The record still means that the handoff was launched, so unlike on iOS the
+  check also stays after a cancelled draft. TalkBack reads „Bereits im
+  Kalender“ on both pages.
 - About footer: tapping „Mail“ without a mail app, or „Mastodon“ without a
   browser, crashed the app; it now shows a short notice.
 - Verification: `./gradlew test lint assembleDebug` passes; 15 instrumentation

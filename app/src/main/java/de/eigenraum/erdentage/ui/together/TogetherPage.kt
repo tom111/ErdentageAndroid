@@ -26,7 +26,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
@@ -64,6 +63,7 @@ import de.eigenraum.erdentage.domain.TogetherEvent
 import de.eigenraum.erdentage.domain.TogetherKind
 import de.eigenraum.erdentage.domain.TogetherMath
 import de.eigenraum.erdentage.platform.CalendarEventDraft
+import de.eigenraum.erdentage.ui.CalendarAddedMark
 import de.eigenraum.erdentage.ui.overview.OverviewCloudMath
 import de.eigenraum.erdentage.ui.overview.cloudShape
 import de.eigenraum.erdentage.ui.overview.overviewSky
@@ -268,7 +268,7 @@ private fun TogetherEventRow(
     val dateText = event.date.format(TogetherDateFormatter)
     val caption = event.caption?.takeIf { event.kind.showsRowCaption }
     val spokenDate = event.date.format(TogetherSpokenDateFormatter)
-    val addedDescription = stringResource(R.string.together_added)
+    val addedDescription = stringResource(R.string.calendar_added)
     // What TalkBack reads, in the order the eye takes the row: the sentence,
     // its caption, then when. The cake is dropped from the spoken sentence.
     val spokenLabel = buildList {
@@ -331,12 +331,7 @@ private fun TogetherEventRow(
                         style = MaterialTheme.typography.labelSmall,
                     )
                     if (added) {
-                        Icon(
-                            imageVector = Icons.Default.CheckCircle,
-                            contentDescription = null,
-                            tint = Color(0xFF2E9E4F),
-                            modifier = Modifier.size(14.dp),
-                        )
+                        CalendarAddedMark(size = 14.dp)
                     }
                 }
             }

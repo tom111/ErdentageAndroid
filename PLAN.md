@@ -215,8 +215,10 @@ Material list.
 
 Android calendar applications do not reliably report that an event was saved.
 Preserve privacy and avoid calendar permissions. Persist an action record when
-the calendar handoff is launched, but use an Android-specific neutral state
-and never represent that record as confirmation that the event was saved.
+the calendar handoff is launched and show it as the green check iOS uses
+(owner decision 2026-12-30, replacing the earlier neutral state). The check
+means the row was sent to the calendar; it cannot confirm that the event was
+saved.
 
 ## Visual strategy
 
