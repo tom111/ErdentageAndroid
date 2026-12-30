@@ -5,6 +5,7 @@ package de.eigenraum.erdentage.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -115,12 +116,20 @@ fun ErdentageTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
+    val colorScheme = if (darkTheme) DarkColors else LightColors
     CompositionLocalProvider(LocalDarkTheme provides darkTheme) {
         MaterialTheme(
-            colorScheme = if (darkTheme) DarkColors else LightColors,
+            colorScheme = colorScheme,
             typography = ErdentageTypography,
             shapes = ErdentageShapes,
-            content = content,
-        )
+        ) {
+            // Material 3 sets a content colour only inside a Surface. The pages
+            // paint on plain gradient boxes, where Text and Icon would
+            // otherwise fall back to black, also in dark mode.
+            CompositionLocalProvider(
+                LocalContentColor provides colorScheme.onBackground,
+                content = content,
+            )
+        }
     }
 }
