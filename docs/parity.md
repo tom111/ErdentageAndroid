@@ -341,6 +341,41 @@ the ledger, not a blocker for the phone.
   on the Mac; the open Android 17 tablet question from 2026-08-23 is
   unchanged. Store screenshots remain an owner artifact.
 
+### 2026-12-30 — fixes after the F-Droid review
+
+The review of 1.4.0 in
+<https://gitlab.com/fdroid/fdroiddata/-/merge_requests/57384#note_4592349904>
+(source `7528464`) reported six items. All six were confirmed; three are fixed
+here, together with one crash found while checking. iOS reference:
+`bdfe0c2`.
+
+- Dark mode: `ErdentageTheme` now provides the content colour. The pages paint
+  on plain gradient boxes, and Material 3 sets a content colour only inside a
+  `Surface`, so the title, the day count and the row menus were black on
+  black.
+- Widget content: the Glance composition now reads the people state, the
+  widget's selection and the time itself instead of receiving a snapshot from
+  `provideGlance`, which Glance does not rerun while a composition is alive.
+  A freshly configured widget showed the previous selection, and a rollover
+  inside a live composition was lost. `WidgetRefresh` is the one way to
+  request an update.
+- Widget width: the day count takes its font size from the width the layout
+  offers (`WidgetCountSizing`), with layouts for 100, 120 and 140 dp. At 38 sp
+  a five-digit count was cut off on a 360 dp wide screen.
+- About footer: tapping „Mail“ without a mail app, or „Mastodon“ without a
+  browser, crashed the app; it now shows a short notice.
+- Verification: `./gradlew test lint assembleDebug` passes; 15 instrumentation
+  tests pass on `Erdentage_API_36` (Android 16, arm64, Google APIs). Visibly
+  checked there: person page, „Demnächst“ and „Zusammen“ in dark mode and the
+  person page in light mode; a widget set to a fixed person right after
+  configuration and one following the current person; the 2×2 widget on 320,
+  360 and 411 dp wide screens and at font scale 1.3; the 4×2 widget at
+  360 dp; the „Mail“ link with and without a mail app. Not run: API 26, the
+  AOSP image, a physical device.
+- Still open from the review: the contact birthday (the picker's grant does
+  not cover the birthday, see 2.2 in `docs/code-review-2026-08-20.md`), the
+  two-day all-day events in Etar, and R8.
+
 ## Scope decisions
 
 The current committed iOS source contains a second trailing `TogetherPageView`
