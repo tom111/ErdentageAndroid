@@ -377,6 +377,10 @@ here, together with one crash found while checking. iOS reference:
   The record still means that the handoff was launched, so unlike on iOS the
   check also stays after a cancelled draft. TalkBack reads „Bereits im
   Kalender“ on both pages.
+- Widget tap: every tap on a widget put another copy of `MainActivity` on
+  top of the running app, so Back had to be pressed once per earlier tap to
+  leave it. The activity is now `singleTop`. Checked on the emulator: three
+  taps leave one activity, and a tap with no activity open still starts it.
 - About footer: tapping „Mail“ without a mail app, or „Mastodon“ without a
   browser, crashed the app; it now shows a short notice.
 - Verification: `./gradlew test lint assembleDebug` passes; 15 instrumentation
