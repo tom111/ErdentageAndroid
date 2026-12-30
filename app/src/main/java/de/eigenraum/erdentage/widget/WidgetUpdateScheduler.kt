@@ -109,6 +109,16 @@ object WidgetStateObserver {
             }
         }
     }
+
+    /** Draws the widgets again without a change of the stored state. */
+    fun refresh(context: Context) {
+        val applicationContext = context.applicationContext
+        scope.launch {
+            if (WidgetUpdateScheduler.hasWidgets(applicationContext)) {
+                WidgetRefresh.updateAll(applicationContext)
+            }
+        }
+    }
 }
 
 class WidgetTimeChangeReceiver : BroadcastReceiver() {

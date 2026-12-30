@@ -413,6 +413,21 @@ release: it changes nothing iOS would have to port.
   „Person löschen“ button did nothing. Dialogs that belong on top are now
   composed after the dialog underneath. Checked on the emulator for the date
   picker, the time picker, the start screen and the delete confirmation.
+- Newer-schema file: a state file written by a newer release crashed the app
+  at start, before `MainActivity` could show its notice. The fix is the commit
+  of <https://github.com/tom111/ErdentageAndroid/pull/3>, adapted to
+  `WidgetRefresh` and to the widget's composition, which reads the state
+  itself now. Checked on the emulator with a `schemaVersion` 99 file: without
+  the commit the process dies twice; with it the notice appears, the file is
+  untouched and a widget can be added.
+- Font scale in the widget: `withGermanLocale` copied the whole configuration
+  into its override, which fixed font scale, density and night mode at their
+  values of the moment. For the application context that is the start of the
+  process, so after a change of the system text size the widget sized its
+  count for the old one and cut it off („16.9…“) until the process ended. The
+  override now carries the locale only, a change of font scale, density or
+  night mode draws the widgets again, and every refresh composes the widget
+  content from scratch. Seen and checked on `Erdentage_API_26`.
 - Verification: `./gradlew test lint assembleDebug` passes; 15 instrumentation
   tests pass on `Erdentage_API_36` (Android 16, arm64, Google APIs). Visibly
   checked there: person page, „Demnächst“ and „Zusammen“ in dark mode and the

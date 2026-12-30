@@ -8,6 +8,7 @@ import android.appwidget.AppWidgetManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
@@ -115,7 +116,13 @@ class ErdentageGlanceWidget : GlanceAppWidget() {
                     zoneId = ZoneId.systemDefault(),
                 )
             }
-            ErdentageWidgetContent(snapshot, strings)
+            // A new revision composes the content from scratch. The count
+            // takes its size from the font scale, which is no state the
+            // composition could observe; with equal parameters Compose would
+            // skip the text and keep the size of the previous font scale.
+            key(refresh) {
+                ErdentageWidgetContent(snapshot, strings)
+            }
         }
     }
 }
@@ -123,9 +130,9 @@ class ErdentageGlanceWidget : GlanceAppWidget() {
 /**
  * Requests widget updates. Every caller that knows of a change the people
  * state does not carry (the selection of a widget, a day rollover, a changed
- * clock or time zone) goes through here: the revision makes a composition that
- * is still alive read selection and time again, and Glance's own update starts
- * a composition where none is running.
+ * clock or time zone, a changed font scale or night mode) goes through here:
+ * the revision makes a composition that is still alive compose its content
+ * again, and Glance's own update starts a composition where none is running.
  */
 object WidgetRefresh {
     private val revision = MutableStateFlow(0L)
