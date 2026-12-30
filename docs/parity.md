@@ -399,6 +399,10 @@ release: it changes nothing iOS would have to port.
   lines around its centre. Visibly checked with a five-tag cloud.
 - About footer: tapping „Mail“ without a mail app, or „Mastodon“ without a
   browser, crashed the app; it now shows a short notice.
+- Page dots: twenty people plus „Demnächst“ and „Zusammen“ are 22 dots, which
+  needed 344 dp and ran off a narrower screen. Above twelve pages the spacing
+  now drops from 8 to 5 dp, the rule iOS has in `PageDots`; 22 dots take
+  281 dp. Visibly checked with 20 people on a 320 dp wide screen.
 - Verification: `./gradlew test lint assembleDebug` passes; 15 instrumentation
   tests pass on `Erdentage_API_36` (Android 16, arm64, Google APIs). Visibly
   checked there: person page, „Demnächst“ and „Zusammen“ in dark mode and the
