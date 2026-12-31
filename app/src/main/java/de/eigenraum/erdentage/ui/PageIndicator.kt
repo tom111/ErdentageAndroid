@@ -31,12 +31,12 @@ fun PageIndicator(
     )
     Row(
         modifier = modifier.semantics { contentDescription = description },
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(PageIndicatorMath.spacingDp(pageCount).dp),
     ) {
         repeat(pageCount) { page ->
             Box(
                 modifier = Modifier
-                    .size(8.dp)
+                    .size(PageIndicatorMath.DOT_DP.dp)
                     .background(
                         color = if (page == selectedPage) {
                             MaterialTheme.colorScheme.onBackground
@@ -48,4 +48,18 @@ fun PageIndicator(
             )
         }
     }
+}
+
+internal object PageIndicatorMath {
+    const val DOT_DP = 8
+
+    /**
+     * Twenty people plus the two trailing pages are 22 dots. iOS tightens the
+     * spacing above twelve pages to keep them on the narrowest phone; the same
+     * rule keeps the row inside a 320 dp screen here.
+     */
+    fun spacingDp(pageCount: Int): Int = if (pageCount > 12) 5 else 8
+
+    fun widthDp(pageCount: Int): Int =
+        if (pageCount <= 0) 0 else pageCount * DOT_DP + (pageCount - 1) * spacingDp(pageCount)
 }

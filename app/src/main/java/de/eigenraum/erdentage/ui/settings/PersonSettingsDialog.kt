@@ -3,10 +3,6 @@
 
 package de.eigenraum.erdentage.ui.settings
 
-import android.app.DatePickerDialog
-import android.app.TimePickerDialog
-import android.content.DialogInterface
-import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -56,7 +52,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -80,6 +75,8 @@ import de.eigenraum.erdentage.domain.ErdentageLimits
 import de.eigenraum.erdentage.domain.MilestoneKind
 import de.eigenraum.erdentage.domain.Person
 import de.eigenraum.erdentage.domain.PersonTint
+import de.eigenraum.erdentage.ui.BirthDatePicker
+import de.eigenraum.erdentage.ui.BirthTimePicker
 import de.eigenraum.erdentage.ui.PersonEditorStateCodec
 import de.eigenraum.erdentage.ui.person.explanationResource
 import de.eigenraum.erdentage.ui.person.labelResource
@@ -108,30 +105,8 @@ fun PersonSettingsDialog(
         mutableStateOf(person)
     }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
-    val context = LocalContext.current
-
-    if (confirmDelete && onDelete != null) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.delete_person_title, person.displayName)) },
-            text = { Text(stringResource(R.string.delete_person_message)) },
-            dismissButton = {
-                TextButton(onClick = { confirmDelete = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirmDelete = false
-                        onDelete()
-                    },
-                ) {
-                    Text(stringResource(R.string.delete))
-                }
-            },
-        )
-    }
+    var datePickerOpen by rememberSaveable { mutableStateOf(false) }
+    var timePickerOpen by rememberSaveable { mutableStateOf(false) }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -212,21 +187,7 @@ fun PersonSettingsDialog(
                         SettingsValueRow(
                             label = stringResource(R.string.settings_date_label),
                             value = validBirthDate(draft).format(SettingsDateFormatter),
-                            onClick = {
-                                showBirthDatePicker(
-                                    context = context,
-                                    person = draft,
-                                    onSelected = { date ->
-                                        val zone = ZoneId.systemDefault()
-                                        draft = PersonSettingsLogic.setBirthDate(
-                                            person = draft,
-                                            date = date,
-                                            today = LocalDate.now(zone),
-                                            now = LocalTime.now(zone),
-                                        )
-                                    },
-                                )
-                            },
+                            onClick = { datePickerOpen = true },
                         )
                     }
                         item {
@@ -271,21 +232,7 @@ fun PersonSettingsDialog(
                                 label = stringResource(R.string.settings_time_label),
                                 value = LocalTime.of(draft.birthHour, draft.birthMinute)
                                     .format(SettingsTimeFormatter),
-                                onClick = {
-                                    showBirthTimePicker(
-                                        context = context,
-                                        person = draft,
-                                        onSelected = { time ->
-                                            val zone = ZoneId.systemDefault()
-                                            draft = PersonSettingsLogic.setBirthTime(
-                                                person = draft,
-                                                time = time,
-                                                today = LocalDate.now(zone),
-                                                now = LocalTime.now(zone),
-                                            )
-                                        },
-                                    )
-                                },
+                                onClick = { timePickerOpen = true },
                             )
                             }
                         }
@@ -371,6 +318,61 @@ fun PersonSettingsDialog(
                 }
             }
         }
+    }
+
+    // After the dialog above on purpose: windows stack in the order they are
+    // shown, and a recreated activity shows all of them in one pass.
+    if (confirmDelete && onDelete != null) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.delete_person_title, person.displayName)) },
+            text = { Text(stringResource(R.string.delete_person_message)) },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmDelete = false
+                        onDelete()
+                    },
+                ) {
+                    Text(stringResource(R.string.delete))
+                }
+            },
+        )
+    }
+    if (datePickerOpen) {
+        BirthDatePicker(
+            initialDate = validBirthDate(draft),
+            onSelected = { date ->
+                val zone = ZoneId.systemDefault()
+                draft = PersonSettingsLogic.setBirthDate(
+                    person = draft,
+                    date = date,
+                    today = LocalDate.now(zone),
+                    now = LocalTime.now(zone),
+                )
+            },
+            onDismiss = { datePickerOpen = false },
+        )
+    }
+    if (timePickerOpen) {
+        BirthTimePicker(
+            initialTime = LocalTime.of(draft.birthHour, draft.birthMinute),
+            onSelected = { time ->
+                val zone = ZoneId.systemDefault()
+                draft = PersonSettingsLogic.setBirthTime(
+                    person = draft,
+                    time = time,
+                    today = LocalDate.now(zone),
+                    now = LocalTime.now(zone),
+                )
+            },
+            onDismiss = { timePickerOpen = false },
+        )
     }
 }
 
@@ -593,52 +595,6 @@ private fun milestoneExplanation(kind: MilestoneKind): androidx.compose.ui.text.
         }
         append(source.substring(markerStart + marker.length))
     }
-}
-
-private fun showBirthDatePicker(
-    context: android.content.Context,
-    person: Person,
-    onSelected: (LocalDate) -> Unit,
-) {
-    val today = LocalDate.now(ZoneId.systemDefault())
-    val current = validBirthDate(person)
-    DatePickerDialog(
-        context,
-        R.style.ThemeOverlay_Erdentage_DatePicker,
-        { _, year, month, day -> onSelected(LocalDate.of(year, month + 1, day)) },
-        current.year,
-        current.monthValue - 1,
-        current.dayOfMonth,
-    ).apply {
-        datePicker.maxDate = today
-            .plusDays(1)
-            .atStartOfDay(ZoneId.systemDefault())
-            .toInstant()
-            .toEpochMilli() - 1
-        setOnShowListener {
-            getButton(DialogInterface.BUTTON_NEGATIVE).setText(R.string.cancel)
-            getButton(DialogInterface.BUTTON_POSITIVE).setText(R.string.apply)
-        }
-    }.show()
-}
-
-private fun showBirthTimePicker(
-    context: android.content.Context,
-    person: Person,
-    onSelected: (LocalTime) -> Unit,
-) {
-    TimePickerDialog(
-        context,
-        { _, hour, minute -> onSelected(LocalTime.of(hour, minute)) },
-        person.birthHour,
-        person.birthMinute,
-        DateFormat.is24HourFormat(context),
-    ).apply {
-        setOnShowListener {
-            getButton(DialogInterface.BUTTON_NEGATIVE).setText(R.string.cancel)
-            getButton(DialogInterface.BUTTON_POSITIVE).setText(R.string.apply)
-        }
-    }.show()
 }
 
 private fun validBirthDate(person: Person): LocalDate =

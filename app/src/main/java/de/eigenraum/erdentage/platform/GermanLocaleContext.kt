@@ -7,11 +7,18 @@ import android.content.Context
 import android.content.res.Configuration
 import java.util.Locale
 
+/**
+ * The app is German on every device.
+ *
+ * The override carries the locale and nothing else. A copy of the whole
+ * current configuration would also fix the font scale, the density and the
+ * night mode at their present values. For the application context "present"
+ * is the start of the process, and the widget, which is drawn from that
+ * context, would go on sizing its text for a font scale the user has changed
+ * since.
+ */
 fun Context.withGermanLocale(): Context {
-    val locale = Locale.forLanguageTag("de-DE")
-    val configuration = Configuration(resources.configuration).apply {
-        setLocale(locale)
-        setLayoutDirection(locale)
-    }
+    // setLocale also sets the layout direction that belongs to the locale.
+    val configuration = Configuration().apply { setLocale(Locale.forLanguageTag("de-DE")) }
     return createConfigurationContext(configuration)
 }

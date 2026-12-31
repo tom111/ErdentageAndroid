@@ -8,6 +8,7 @@ import android.appwidget.AppWidgetManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
@@ -47,6 +48,8 @@ import androidx.glance.unit.ColorProvider
 import de.eigenraum.erdentage.ErdentageApplication
 import de.eigenraum.erdentage.MainActivity
 import de.eigenraum.erdentage.R
+import de.eigenraum.erdentage.data.PersistedAppState
+import de.eigenraum.erdentage.data.ignoringNewerSchema
 import de.eigenraum.erdentage.domain.DayCountSnapshot
 import de.eigenraum.erdentage.domain.MilestoneCandidate
 import de.eigenraum.erdentage.domain.MilestoneKind
@@ -85,7 +88,11 @@ class ErdentageGlanceWidget : GlanceAppWidget() {
         val repository = (context.applicationContext as ErdentageApplication)
             .container.peopleRepository
         val selections = WidgetSelectionStore(context)
-        val initialState = repository.state.first()
+        // A newer-schema file renders as the empty widget; the app explains
+        // it. The composition below reads the same flow, so it needs the
+        // same guard.
+        val people = repository.state.ignoringNewerSchema()
+        val initialState = ignoringNewerSchema { repository.state.first() } ?: PersistedAppState()
         val strings = WidgetStrings(
             erdentage = context.getString(R.string.app_name),
             empty = context.getString(R.string.widget_empty),
@@ -99,7 +106,7 @@ class ErdentageGlanceWidget : GlanceAppWidget() {
             // the widget shows must therefore be read here, from sources the
             // composition observes; a value captured above would stay as it
             // was when the session started.
-            val state by repository.state.collectAsState(initial = initialState)
+            val state by people.collectAsState(initial = initialState)
             val refresh by WidgetRefresh.revisions.collectAsState()
             val snapshot = remember(state, refresh) {
                 WidgetSnapshotFactory.create(
@@ -109,7 +116,13 @@ class ErdentageGlanceWidget : GlanceAppWidget() {
                     zoneId = ZoneId.systemDefault(),
                 )
             }
-            ErdentageWidgetContent(snapshot, strings)
+            // A new revision composes the content from scratch. The count
+            // takes its size from the font scale, which is no state the
+            // composition could observe; with equal parameters Compose would
+            // skip the text and keep the size of the previous font scale.
+            key(refresh) {
+                ErdentageWidgetContent(snapshot, strings)
+            }
         }
     }
 }
@@ -117,9 +130,9 @@ class ErdentageGlanceWidget : GlanceAppWidget() {
 /**
  * Requests widget updates. Every caller that knows of a change the people
  * state does not carry (the selection of a widget, a day rollover, a changed
- * clock or time zone) goes through here: the revision makes a composition that
- * is still alive read selection and time again, and Glance's own update starts
- * a composition where none is running.
+ * clock or time zone, a changed font scale or night mode) goes through here:
+ * the revision makes a composition that is still alive compose its content
+ * again, and Glance's own update starts a composition where none is running.
  */
 object WidgetRefresh {
     private val revision = MutableStateFlow(0L)

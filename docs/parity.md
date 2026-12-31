@@ -399,17 +399,69 @@ release: it changes nothing iOS would have to port.
   lines around its centre. Visibly checked with a five-tag cloud.
 - About footer: tapping „Mail“ without a mail app, or „Mastodon“ without a
   browser, crashed the app; it now shows a short notice.
-- Verification: `./gradlew test lint assembleDebug` passes; 15 instrumentation
-  tests pass on `Erdentage_API_36` (Android 16, arm64, Google APIs). Visibly
-  checked there: person page, „Demnächst“ and „Zusammen“ in dark mode and the
-  person page in light mode; a widget set to a fixed person right after
+- Page dots: twenty people plus „Demnächst“ and „Zusammen“ are 22 dots, which
+  needed 344 dp and ran off a narrower screen. Above twelve pages the spacing
+  now drops from 8 to 5 dp, the rule iOS has in `PageDots`; 22 dots take
+  281 dp. Visibly checked with 20 people on a 320 dp wide screen.
+- Pickers and rotation: the date and time pickers were platform dialogs
+  shown from a click handler, so they closed whenever the activity was
+  recreated, for instance on rotation; for a contact without a birth date the
+  import was lost with them. They are now part of the composition
+  (`BirthPickers.kt`): „open“ is saved state and the picker keeps the value
+  turned to so far. The delete confirmation in the person settings had a
+  related fault: after a rotation it lay under the settings dialog and the
+  „Person löschen“ button did nothing. Dialogs that belong on top are now
+  composed after the dialog underneath. Checked on the emulator for the date
+  picker, the time picker, the start screen and the delete confirmation.
+- Newer-schema file: a state file written by a newer release crashed the app
+  at start, before `MainActivity` could show its notice. The fix is the commit
+  of <https://github.com/tom111/ErdentageAndroid/pull/3>, adapted to
+  `WidgetRefresh` and to the widget's composition, which reads the state
+  itself now. Checked on the emulator with a `schemaVersion` 99 file: without
+  the commit the process dies twice; with it the notice appears, the file is
+  untouched and a widget can be added.
+- Font scale in the widget: `withGermanLocale` copied the whole configuration
+  into its override, which fixed font scale, density and night mode at their
+  values of the moment. For the application context that is the start of the
+  process, so after a change of the system text size the widget sized its
+  count for the old one and cut it off („16.9…“) until the process ended. The
+  override now carries the locale only, a change of font scale, density or
+  night mode draws the widgets again, and every refresh composes the widget
+  content from scratch. Seen and checked on `Erdentage_API_26`.
+- Verification: `./gradlew test lint assembleDebug assembleRelease` passes
+  with 159 JVM tests; the 15 instrumentation tests pass on `Erdentage_API_36`
+  (Android 16, arm64, Google APIs) and on `Erdentage_API_26` (Android 8.0,
+  arm64, AOSP). Visibly checked on API 36: person page, „Demnächst“ and
+  „Zusammen“ in dark mode and the person page in light mode, also when the
+  mode changes while the app runs; a widget set to a fixed person right after
   configuration and one following the current person; the 2×2 widget on 320,
   360 and 411 dp wide screens and at font scale 1.3; the 4×2 widget at
-  360 dp; the „Mail“ link with and without a mail app; a person milestone and
-  a „Zusammen“ row handed to Etar in Europe/Berlin, America/New_York and
-  Pacific/Auckland, each one day on the right date, and the saved event stored
-  as one all-day day. Not run: API 26, the AOSP image, a physical device, and
-  Google Calendar, which needs a signed-in account.
+  360 dp; a widget on the home screen turning from 16.922 to 16.923 within
+  half a minute after midnight, untouched (clock set to 23:58); the „Mail“
+  link with and without a mail app and the „Mastodon“ link without a browser;
+  a person milestone and a „Zusammen“ row handed to Etar in Europe/Berlin,
+  America/New_York and Pacific/Auckland, each one day on the right date, and
+  the saved event stored as one all-day day. Checked on API 26: the date
+  picker across two rotations; a person milestone handed to the AOSP Calendar
+  in the same three zones, one day on the right date each time; the start with
+  a newer-schema file; the widget while the font scale changes between 1.0 and
+  1.3. Not run: the API 36 AOSP image, a physical device, and Google Calendar,
+  which needs a signed-in account.
+- Unreliable test on API 26: `editorDraftAndManagerReturnSurviveStateRestoration`
+  failed in most runs there, at `7528464` as well. When the keyboard appears
+  the settings list is laid out again and the field under test leaves the
+  composition. On API 36 it passes. Open.
+- Known and not fixed: `androidx.datastore` 1.2.1 can drop an update that is
+  written while a new collector does its first read; the collector then stays
+  one write behind. Fixed upstream in 1.3.0
+  (<https://issuetracker.google.com/431787506>). At the start of the debug
+  build that write is the seeding of the sample people, which then stay
+  invisible until the app restarts: 4 of 6 fresh starts on API 26 at
+  `7528464`. In a release build the first write changes nothing, so the first
+  start is not affected; a widget that starts drawing during a write could
+  show the previous state until the next change. The remedy is the library
+  update, which also needs new entries in `gradle/verification-metadata.xml`
+  and a build from an empty Gradle cache.
 - Still open from the review: R8.
 
 ### 2026-12-30 — contact import reads the birthday
@@ -433,7 +485,10 @@ release: it changes nothing iOS would have to port.
   birthday 1999-12-31 → titled date picker, cancel creates nothing;
   permission granted, same contact → editor opens with 31. Dezember 1999;
   after two refusals Android no longer asks and the picker opens directly.
-  Not run: a year-less birthday, a contacts app other than Google Contacts.
+  Permission granted, contact with the year-less birthday `--07-15` → titled
+  date picker opening on 15 July, which stays open across a rotation; applying
+  it opens the editor with name and date, and cancelling the editor creates
+  nothing. Not run: a contacts app other than Google Contacts.
 
 ## Scope decisions
 
