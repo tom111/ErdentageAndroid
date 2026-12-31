@@ -8,7 +8,6 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import androidx.glance.appwidget.updateAll
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
@@ -37,7 +36,7 @@ class WidgetUpdateWorker(
         val application = applicationContext as ErdentageApplication
         val state = application.container.peopleRepository.state
             .first()
-        ErdentageGlanceWidget().updateAll(applicationContext)
+        WidgetRefresh.updateAll(applicationContext)
         WidgetUpdateScheduler.scheduleNext(applicationContext, state)
         return Result.success()
     }
@@ -96,7 +95,7 @@ object WidgetStateObserver {
         scope.launch {
             repository.state.collectLatest { state ->
                 if (WidgetUpdateScheduler.hasWidgets(applicationContext)) {
-                    ErdentageGlanceWidget().updateAll(applicationContext)
+                    WidgetRefresh.updateAll(applicationContext)
                     WidgetUpdateScheduler.scheduleNext(applicationContext, state)
                 }
             }
@@ -114,7 +113,7 @@ class WidgetTimeChangeReceiver : BroadcastReceiver() {
             try {
                 val application = applicationContext as ErdentageApplication
                 val state = application.container.peopleRepository.state.first()
-                ErdentageGlanceWidget().updateAll(applicationContext)
+                WidgetRefresh.updateAll(applicationContext)
                 WidgetUpdateScheduler.scheduleNext(applicationContext, state)
             } finally {
                 pendingResult.finish()

@@ -87,7 +87,7 @@ class WidgetConfigurationActivity : ComponentActivity() {
         lifecycleScope.launch {
             val glanceId = GlanceAppWidgetManager(this@WidgetConfigurationActivity)
                 .getGlanceIdBy(appWidgetId)
-            ErdentageGlanceWidget().update(this@WidgetConfigurationActivity, glanceId)
+            WidgetRefresh.update(this@WidgetConfigurationActivity, glanceId)
             val state = (application as ErdentageApplication)
                 .container.peopleRepository.state
                 .first()

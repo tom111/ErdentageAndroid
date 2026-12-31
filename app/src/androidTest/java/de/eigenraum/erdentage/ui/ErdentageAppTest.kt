@@ -303,7 +303,7 @@ class ErdentageAppTest {
             val action = checkNotNull(calendarAction)
             check(action.personId == onePersonState().people.single().id)
             check(action.event.title.contains("$count Erdentage"))
-            check(action.event.allDay)
+            check(action.event is de.eigenraum.erdentage.platform.CalendarEventDraft.AllDay)
             check(action.visibleKeys.contains(action.milestoneKey))
         }
     }

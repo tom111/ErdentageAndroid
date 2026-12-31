@@ -369,8 +369,11 @@ create nothing. Test the graceful fallback without a contacts app or handler.
 
 Calendar intents deliberately hand control to a calendar app and require no
 calendar permission. They do not reliably tell Erdentage whether the user
-actually saved the event. Persist that the handoff action was launched, but do
-not show a persistent “saved” checkmark or claim that the event was saved.
+actually saved the event. Persist that the handoff action was launched and mark
+the row with the green check iOS shows, on the person pages and on „Zusammen“
+alike. The check therefore means that the user sent the row to the calendar; it
+also stays after a cancelled draft. Do not add visible wording to it, and do
+not request a calendar permission to verify it.
 Handle the absence of a compatible calendar app without crashing.
 
 ## Architecture after the hold is lifted
@@ -551,6 +554,10 @@ The owner has approved:
 - Participate in Android OS-managed backup and restore.
 - Use permission-free calendar handoff and record that it was launched, not
   that the event was saved.
+- Mark a row sent to the calendar with the green check iOS uses, without
+  visible text (2026-12-30). This replaces the earlier rule against a
+  persistent check and the neutral wording „An Kalender übergeben“; the owner
+  accepts that the check also stays when the draft was not saved.
 - Use one configurable widget type; following the app's current person is an
   option alongside selecting a fixed person.
 - Use Android's system sans typography for phase one; do not bundle Apple's

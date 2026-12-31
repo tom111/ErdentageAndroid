@@ -55,10 +55,10 @@ import de.eigenraum.erdentage.domain.Person
 import de.eigenraum.erdentage.domain.PersonName
 import de.eigenraum.erdentage.app.PersonPageUiState
 import de.eigenraum.erdentage.platform.CalendarEventDraft
+import de.eigenraum.erdentage.ui.CalendarAddedMark
 import de.eigenraum.erdentage.ui.theme.PersonTintBackground
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
-import java.time.ZoneOffset
 import java.util.Locale
 
 @Composable
@@ -386,19 +386,15 @@ private fun MilestoneRow(
     val event = remember(eventTitle, milestone, person.hasTime) {
         if (person.hasTime) {
             val start = milestone.date.toInstant()
-            CalendarEventDraft(
+            CalendarEventDraft.Timed(
                 title = eventTitle,
                 startMillis = start.toEpochMilli(),
                 endMillis = start.plusSeconds(3_600).toEpochMilli(),
-                allDay = false,
             )
         } else {
-            val start = milestone.date.toLocalDate().atStartOfDay(ZoneOffset.UTC).toInstant()
-            CalendarEventDraft(
+            CalendarEventDraft.AllDay(
                 title = eventTitle,
-                startMillis = start.toEpochMilli(),
-                endMillis = start.plusSeconds(86_400).toEpochMilli(),
-                allDay = true,
+                date = milestone.date.toLocalDate(),
             )
         }
     }
@@ -435,18 +431,23 @@ private fun MilestoneRow(
                     )
                 }
             }
-            Text(
-                text = stringResource(R.string.milestone_date, count, date),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            if (recorded) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 Text(
-                    text = stringResource(R.string.calendar_handoff_recorded),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
-                    style = MaterialTheme.typography.labelSmall,
+                    text = stringResource(R.string.milestone_date, count, date),
+                    modifier = Modifier.weight(1f, fill = false),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyLarge,
                 )
+                if (recorded) {
+                    CalendarAddedMark(
+                        size = 16.dp,
+                        contentDescription = stringResource(R.string.calendar_added),
+                    )
+                }
             }
         }
         Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {

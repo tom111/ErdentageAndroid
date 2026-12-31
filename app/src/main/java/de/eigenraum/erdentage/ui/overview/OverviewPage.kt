@@ -137,8 +137,10 @@ private fun CloudTimeline(
             else -> minOf(maxWidth, 500.dp)
         }
         val layoutStart = (maxWidth - layoutWidth) / 2
+        // One line of the tags under the date, which use labelSmall.
+        val tagLineHeight = 16.dp * textScale
         val canvasHeight = rowStep * (events.size - 1).coerceAtLeast(0) +
-            bubbleHeight + 28.dp
+            bubbleHeight + tagLineHeight * OverviewCloudMath.MAX_EXTRA_LINES + 28.dp
 
         Box(
             modifier = Modifier
@@ -157,6 +159,10 @@ private fun CloudTimeline(
                 } else {
                     layoutStart + layoutWidth - bubbleWidth - 4.dp
                 }
+                // A cloud is drawn for two lines under the date. One with more
+                // (three kinds on one day, or two and a birthday) grows around
+                // its centre, or name and last line run over the outline.
+                val extraHeight = tagLineHeight * OverviewCloudMath.extraLines(event.tagLines)
                 CloudBubble(
                     event = event,
                     darkTheme = darkTheme,
@@ -166,10 +172,11 @@ private fun CloudTimeline(
                         .offset(
                             x = (baseX + horizontalJitter)
                                 .coerceIn(4.dp, availableWidth - bubbleWidth - 4.dp),
-                            y = rowStep * index + 8.dp + verticalJitter,
+                            y = (rowStep * index + 8.dp + verticalJitter - extraHeight / 2)
+                                .coerceAtLeast(0.dp),
                         )
                         .width(bubbleWidth)
-                        .height(bubbleHeight),
+                        .height(bubbleHeight + extraHeight),
                 )
             }
         }
@@ -188,9 +195,7 @@ private fun CloudBubble(
     val ink = inkSlateColor(darkTheme)
     val fill = tint.surfaceColor(darkTheme).copy(alpha = if (darkTheme) 0.94f else 0.96f)
     val glow = tint.surfaceColor(darkTheme).copy(alpha = if (darkTheme) 0.75f else 0f)
-    val tags = event.milestone.kinds.filterNot { kind ->
-        kind == MilestoneKind.TAUSENDER || kind == MilestoneKind.ZEHNTAUSENDER
-    }
+    val tags = event.tags
     Surface(
         modifier = modifier.shadow(
             elevation = if (darkTheme) 14.dp else 0.dp,
@@ -352,12 +357,34 @@ internal object OverviewCloudMath {
         return hash
     }
 
+    /** Lines under the date that a cloud of the base height holds. */
+    private const val BASE_LINES = 2
+
+    /**
+     * More would reach the next cloud on the same side, two rows further
+     * down; beyond this the last lines are cut off as before.
+     */
+    const val MAX_EXTRA_LINES = 3
+
+    /** How many lines a cloud with [lines] lines under its date must grow by. */
+    fun extraLines(lines: Int): Int = (lines - BASE_LINES).coerceIn(0, MAX_EXTRA_LINES)
+
     fun jitter(key: String, range: Dp): Dp {
         val positive = fnv1a(key).ushr(11)
         val unit = positive.toDouble() / (1L shl 53).toDouble()
         return range * ((unit * 2.0 - 1.0).toFloat())
     }
 }
+
+/** The kinds a cloud names; round thousands speak for themselves. */
+private val OverviewEventUiState.tags: List<MilestoneKind>
+    get() = milestone.kinds.filterNot { kind ->
+        kind == MilestoneKind.TAUSENDER || kind == MilestoneKind.ZEHNTAUSENDER
+    }
+
+/** Lines under the date: one per tag, and one for a Geburtstags-Zufall. */
+private val OverviewEventUiState.tagLines: Int
+    get() = tags.size + if (birthday != null) 1 else 0
 
 private val OverviewEventUiState.cloudId: String
     get() = "${person.id}-${milestone.target}-${milestone.date.toInstant()}"

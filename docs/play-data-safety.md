@@ -27,7 +27,8 @@ questionnaire wording immediately before submission.
 - Calendar handoff launches `ACTION_INSERT` for personal milestones and for
   „Zusammen“ rows alike; the calendar app receives the proposed title and date
   only after the user chooses that action. Erdentage
-  requests no calendar permission and does not claim the event was saved.
+  requests no calendar permission. It marks a row once the user has sent it to
+  the calendar app; it cannot know whether the event was saved there.
 - Sharing launches the Android Sharesheet. Data goes to another app only after
   the user invokes sharing and chooses a destination.
 

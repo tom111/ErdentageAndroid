@@ -11,6 +11,11 @@ import org.junit.Test
 
 class OverviewCloudMathTest {
     @Test
+    fun cloudGrowsOnlyBeyondTwoLinesAndNotWithoutLimit() {
+        assertEquals(listOf(0, 0, 0, 1, 2, 3, 3, 3), (0..7).map(OverviewCloudMath::extraLines))
+    }
+
+    @Test
     fun seededJitterIsStableAndBounded() {
         val first = OverviewCloudMath.jitter("person-target-x", 18.dp)
         val repeated = OverviewCloudMath.jitter("person-target-x", 18.dp)
