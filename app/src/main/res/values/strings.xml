@@ -68,6 +68,8 @@
     <string name="new_person">Neue Person</string>
     <string name="import_contact">Aus Kontakten…</string>
     <string name="contacts_app_missing">Keine Kontakte-App verfügbar.</string>
+    <string name="contact_birthday_prompt">Wann ist der Geburtstag?</string>
+    <string name="contact_birthday_prompt_named">Wann hat %1$s Geburtstag?</string>
     <string name="widget_name">Erdentage</string>
     <string name="widget_description">Erdentage einer ausgewählten oder der aktuell angezeigten Person.</string>
     <string name="widget_configuration_title">Widget auswählen</string>

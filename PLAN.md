@@ -193,8 +193,10 @@ Material list.
   about/feedback sections in the same order and German wording.
 - Add, select, delete, and reorder people while retaining UUID selection.
 - Manual add and system contact picker paths both land in the editor.
-- Read only the one selected contact through its temporary URI grant; never
-  request broad contacts access merely for convenience.
+- Read only the one selected contact. The picker's temporary URI grant covers
+  the name; the birthday needs `READ_CONTACTS`, which is requested when the
+  user starts an import (owner decision 2026-12-30). A refusal leaves the
+  name-only import.
 - If no complete valid birthday is available, ask for one. Never invent a
   year, and create nothing if the user cancels.
 - Put all copy in Android string resources with `de-DE` as the default and pin
@@ -206,8 +208,9 @@ Material list.
   `Intent.createChooser`.
 - Calendar: permission-free `ACTION_INSERT` against
   `CalendarContract.Events.CONTENT_URI`.
-- Contacts: Activity Result contact picker / `ACTION_PICK` with temporary URI
-  access and a graceful manual-date fallback.
+- Contacts: Activity Result contact picker / `ACTION_PICK`, `READ_CONTACTS`
+  requested at import time for the birthday, and a graceful manual-date
+  fallback.
 - Widgets: one stable Glance widget type with responsive size handling and
   per-instance configuration. Each instance can select a fixed person or
   explicitly follow the app's current person. Include generated/static

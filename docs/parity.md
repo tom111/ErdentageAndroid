@@ -410,8 +410,30 @@ release: it changes nothing iOS would have to port.
   Pacific/Auckland, each one day on the right date, and the saved event stored
   as one all-day day. Not run: API 26, the AOSP image, a physical device, and
   Google Calendar, which needs a signed-in account.
-- Still open from the review: the contact birthday (the picker's grant does
-  not cover the birthday, see 2.2 in `docs/code-review-2026-08-20.md`) and R8.
+- Still open from the review: R8.
+
+### 2026-12-30 — contact import reads the birthday
+
+- The picker's temporary grant covers the chosen contact's URI but not its
+  `…/entities` path, where the birthday is. The query failed with a
+  `SecurityException` that the reader swallowed, so every import asked for the
+  date, in a picker without a title that opened 5,000 days ago. Review item 3;
+  the same suspicion is 2.2 in `docs/code-review-2026-08-20.md`.
+- Owner decision of 2026-12-30: „Aus Kontakten…“ asks for `READ_CONTACTS`
+  before it opens the picker. With the permission the birthday is read and a
+  complete one goes straight to the editor. Without it the import goes on with
+  the name, and the date picker now carries the iOS prompt „Wann hat …
+  Geburtstag?“. The app still reads only the chosen contact.
+- This is a deliberate platform deviation in how the data is reached, not in
+  behavior: iOS gets the birthday from `CNContactPickerViewController` without
+  a permission.
+- Privacy policy, data-safety draft, both store descriptions, `AGENTS.md` and
+  `PLAN.md` no longer say that the app needs no contacts permission.
+- Verification on `Erdentage_API_36`: permission declined, contact with
+  birthday 1999-12-31 → titled date picker, cancel creates nothing;
+  permission granted, same contact → editor opens with 31. Dezember 1999;
+  after two refusals Android no longer asks and the picker opens directly.
+  Not run: a year-less birthday, a contacts app other than Google Contacts.
 
 ## Scope decisions
 

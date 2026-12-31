@@ -20,7 +20,7 @@ Teile Tageszahlen und Meilensteine über das Android-Teilen-Menü. Übergib eine
 
 PRIVAT
 
-Deine Eingaben bleiben lokal in der App. Kein Konto, kein eigener Server, keine Werbung, kein Tracking und keine Analytics. Erdentage benötigt keine Internet-, Kontakte- oder Kalenderberechtigung.
+Deine Eingaben bleiben lokal in der App. Kein Konto, kein eigener Server, keine Werbung, kein Tracking und keine Analytics. Erdentage benötigt keine Internet- oder Kalenderberechtigung. Nach der Kontakte-Berechtigung fragt die App nur, wenn du eine Person aus deinen Kontakten übernimmst, damit sie das Geburtsdatum lesen kann; ohne sie gibst du das Datum selbst ein.
 
 KOSTENLOS UND FREIE SOFTWARE
 

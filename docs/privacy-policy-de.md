@@ -61,9 +61,10 @@ Wenn du in der App auf "Zum Kalender hinzufügen" tippst, übergibt Erdentage Ti
 
 Beim Anlegen einer Person kannst du über "Aus Kontakten…" einen Eintrag aus deinem Adressbuch auswählen, um Name und Geburtsdatum zu übernehmen. Dabei
 
-- öffnet Android die **systemeigene Kontaktauswahl**; die App selbst erhält **keinen Zugriff** auf dein Adressbuch und liest es nicht aus,
-- gewährt Android vorübergehend Zugriff auf den **einen Kontakt, den du antippst**; die App liest daraus nur Name und Geburtsdatum,
-- wird **keine Kontakte-Berechtigung** abgefragt, weil die App das Adressbuch nicht selbst durchsucht.
+- fragt Android dich nach der **Kontakte-Berechtigung**. Die App braucht sie, um das Geburtsdatum zu lesen: Die Kontaktauswahl allein gibt nur den Namen frei,
+- öffnet Android danach die **systemeigene Kontaktauswahl**,
+- liest die App nur aus dem **einen Kontakt, den du antippst**, und daraus nur Name und Geburtsdatum. Sie durchsucht dein Adressbuch nicht und liest keine anderen Einträge,
+- kannst du die Berechtigung **ablehnen**: Dann übernimmt die App nur den Namen und fragt dich nach dem Geburtsdatum. Eine erteilte Berechtigung kannst du jederzeit in den Android-Einstellungen widerrufen.
 
 Fehlt im Kontakt ein vollständiges Geburtsdatum, fragt die App dich danach. Brichst du ab, wird keine Person angelegt. Die übernommenen Angaben werden anschließend wie alle anderen Personendaten ausschließlich lokal auf deinem Gerät gespeichert. Bitte importiere die Daten anderer Personen nur mit deren Einverständnis.
 

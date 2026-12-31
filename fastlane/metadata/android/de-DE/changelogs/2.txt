@@ -1,9 +1,10 @@
-Fehlerbehebungen nach der Prüfung bei F-Droid.
+Fehlerbehebungen nach der F-Droid-Prüfung.
 
-• Dunkelmodus: Titel und Tageszahl sind wieder lesbar
-• Widget zeigt sofort die gewählte Person und schneidet die Tageszahl nicht ab
+• Dunkelmodus: Titel und Tageszahl wieder lesbar
+• Widget zeigt sofort die gewählte Person, Tageszahl nicht abgeschnitten
 • Ganztägige Kalendereinträge dauern einen Tag statt zwei
 • Grüner Haken für Zeilen, die du an den Kalender gegeben hast
-• Kein Absturz mehr bei „Mail“ ohne Mail-App
-• Widget und Zähler springen auch bei Zeitumstellung pünktlich um
-• Wolken mit vielen Merkmalen werden nicht mehr abgeschnitten
+• Kontakte-Import liest das Geburtsdatum (fragt nach der Berechtigung)
+• Kein Absturz bei „Mail“ ohne Mail-App
+• Pünktlicher Tageswechsel auch bei Zeitumstellung
+• Wolken mit vielen Merkmalen vollständig

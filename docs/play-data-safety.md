@@ -21,9 +21,11 @@ questionnaire wording immediately before submission.
 
 ## User-initiated system handoffs
 
-- Contact import uses the system picker and a temporary URI grant for exactly
-  one selected contact. Erdentage reads only a usable display name and birthday
-  and requests no broad contacts permission.
+- Contact import uses the system picker for exactly one selected contact.
+  Erdentage reads only a usable display name and birthday. The picker's grant
+  does not cover the birthday, so the app requests `READ_CONTACTS` when the
+  user starts an import; if the user declines, only the name is taken over and
+  the user enters the date. Nothing read from the contact leaves the device.
 - Calendar handoff launches `ACTION_INSERT` for personal milestones and for
   „Zusammen“ rows alike; the calendar app receives the proposed title and date
   only after the user chooses that action. Erdentage
@@ -42,8 +44,10 @@ questionnaire wording immediately before submission.
 
 ## Packaged permissions
 
-The release manifest intentionally has no `INTERNET`, `READ_CONTACTS`,
-`READ_CALENDAR`, or `WRITE_CALENDAR` permission. AndroidX WorkManager contributes
+The release manifest intentionally has no `INTERNET`, `READ_CALENDAR`, or
+`WRITE_CALENDAR` permission. It declares `READ_CONTACTS` for the contact import
+described above (since 2026-12-30); Google Play will ask for a declaration of
+that use. AndroidX WorkManager contributes
 system permissions for wake locks, boot completion, network-state observation,
 and foreground-service capability so scheduled widget refreshes remain within
 Android's background-execution framework; these permissions do not transmit

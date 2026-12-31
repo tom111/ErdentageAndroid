@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!--
+        Asked for only when the user imports a person from the contacts. The
+        system picker's grant covers the name of the chosen contact but not its
+        birthday; reading that needs this permission. Without it the import
+        still works and the user enters the date.
+    -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+
     <application
         android:name=".ErdentageApplication"
         android:allowBackup="true"
