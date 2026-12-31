@@ -1,0 +1,4 @@
+Smaller download, same features.
+
+• The app is now about 2.5 MB instead of 11 MB
+• The code is shrunk and optimised at build time (R8)

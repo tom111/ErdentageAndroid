@@ -1,0 +1,4 @@
+Kleinerer Download, gleiche Funktionen.
+
+• Die App ist jetzt rund 2,5 MB groß statt 11 MB
+• Der Code wird beim Bauen verkleinert und optimiert (R8)
