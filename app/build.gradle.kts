@@ -28,8 +28,8 @@ android {
         applicationId = "ch.firsching.erdentage"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.4.1"
+        versionCode = 3
+        versionName = "1.4.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -69,7 +69,16 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 shrinks, optimises and renames the release code. The
+            // libraries ship their own keep rules; app-specific ones go in
+            // proguard-rules.pro. A failure from a missing rule shows only in
+            // a release build, so test that build before every release.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             // Without this AGP writes META-INF/version-control-info.textproto
             // with the git revision, so the APK would only reproduce from the
             // exact commit it was built from.

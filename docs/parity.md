@@ -462,7 +462,7 @@ release: it changes nothing iOS would have to port.
   show the previous state until the next change. The remedy is the library
   update, which also needs new entries in `gradle/verification-metadata.xml`
   and a build from an empty Gradle cache.
-- Still open from the review: R8.
+- Still open from the review: R8 (done on 2026-12-31, see below).
 
 ### 2026-12-30 — contact import reads the birthday
 
@@ -489,6 +489,36 @@ release: it changes nothing iOS would have to port.
   date picker opening on 15 July, which stays open across a rotation; applying
   it opens the editor with name and date, and cancelling the editor creates
   nothing. Not run: a contacts app other than Google Contacts.
+
+### 2026-12-31 — R8 for release builds (1.4.2)
+
+- Android-specific, no iOS reference. The last open point of the F-Droid
+  review, and Google Play now flags a release without it („DEX-Codeoptimierung“,
+  0 % renaming, deadline February 2027).
+- `app/build.gradle.kts`: `isMinifyEnabled = true`, `isShrinkResources = true`,
+  `proguard-android-optimize.txt` plus `app/proguard-rules.pro`. That file has
+  no rule of its own: manifest components, the `@Serializable` state classes
+  and the WorkManager worker are covered by rules that AGP generates or the
+  libraries ship. No dependency and no entry in
+  `gradle/verification-metadata.xml` changed.
+- Result: the signed APK shrinks from 11.2 MB to 2.5 MB. In `mapping.txt` the
+  application class, both activities, both receivers and `WidgetUpdateWorker`
+  keep their names (WorkManager stores the worker by name, so a job queued by
+  1.4.1 still finds it); the other 88 app classes are renamed.
+- Saved state: the JSON written by the minified build has the same field
+  names and enum values as before. Checked by installing the minified build
+  over the signed 1.4.1 with three people: they load, the remembered page is
+  restored, and a new person and a calendar handoff are written back in the
+  old format.
+- Visibly checked on `Erdentage_API_36` (Android 16, x86_64, Google APIs) with
+  the signed minified APK: person pages, „Demnächst“, „Zusammen“, people list;
+  „Neue Person“ with the date picker; „Aus Kontakten…“ with the permission
+  declined, the picker opens; „Zum Kalender hinzufügen“ and „Teilen…“ on a
+  „Zusammen“ row; a 2×2 widget added from the launcher, set to a fixed person,
+  correct in light and dark mode, and opening the app when tapped. No crash
+  and no error from the app in the log.
+- Not run with the minified build: the instrumentation tests (they use the
+  debug build), API 26, a physical device, a contact that has a birthday.
 
 ## Scope decisions
 

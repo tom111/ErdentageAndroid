@@ -271,3 +271,20 @@ Expected unsigned outputs:
 
 Do not upload an artifact until its version, signing identity, checksums, and
 source commit have been recorded in release notes.
+
+Since 1.4.2 the release build runs R8 (`isMinifyEnabled` and
+`isShrinkResources`; app rules in `app/proguard-rules.pro`), which shrinks the
+APK from about 11 MB to about 2.5 MB:
+
+- A missing keep rule fails only in the release build. Before every release,
+  install the signed release APK over the previous release on an emulator and
+  check at least: start with existing people, add and edit a person, a
+  calendar handoff, sharing, the contact import, and a home-screen widget.
+  The instrumentation tests run against the debug build and do not cover
+  this.
+- Stack traces from a release build carry short names. The table to read them
+  is `app/build/outputs/mapping/release/mapping.txt`. The bundle carries it
+  for Google Play. For the APK it can be rebuilt from the release tag at any
+  time, because the build is reproducible.
+- Google Play scores release code on shrinking, optimisation and renaming.
+  Renaming must stay on; do not add `-dontobfuscate`.
